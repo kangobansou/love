@@ -44,6 +44,7 @@
     screenPlay: document.getElementById('screen-play'),
     imgKeyvisual: document.getElementById('img-keyvisual'),
     btnToSelect: document.getElementById('btn-to-select'),
+    btnResetImages: document.getElementById('btn-reset-images'),
     charGrid: document.getElementById('char-grid'),
     btnBackTitle: document.getElementById('btn-back-title'),
     statusBar: document.getElementById('status-bar'),
@@ -370,8 +371,16 @@
   el.btnReset.addEventListener('click', function () {
     state = null;
     clearSave();
+    if (assets.clearCustomImages) assets.clearCustomImages();
     renderTitle();
   });
+  if (el.btnResetImages) {
+    el.btnResetImages.addEventListener('click', function () {
+      /* セーブは消さず、端末保存のカスタム画像だけ消して標準画像に戻す */
+      if (assets.clearCustomImages) assets.clearCustomImages();
+      renderTitle();
+    });
+  }
 
   window.LoveSimEngine = { judgeEnding: judgeEnding, schoolYearOf: schoolYearOf };
 

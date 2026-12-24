@@ -1,6 +1,8 @@
 /* assets.js — 画像パス・フォールバック・localStorage管理
-   画像解決の優先順位（HANDOFF.md §3）:
-   localStorage のカスタム画像 → images/ 相対パス → 内蔵SVGフォールバック */
+   画像解決の優先順位:
+   キービジュアルは新キービジュアル（js/keyvisual.js）を最優先し、
+   localStorage の旧カスタム画像では上書きしない。
+   キャラ画像は localStorage のカスタム画像 → images/ 相対パス → 内蔵SVGフォールバック */
 (function () {
   'use strict';
 
@@ -17,6 +19,30 @@
   }
 
   var customImages = readCustomImages();
+
+  function saveCustomImages() {
+    try {
+      if (Object.keys(customImages).length) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(customImages));
+      } else {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    } catch (e) { /* 保存できなくても表示は止めない */ }
+  }
+
+  /* 旧版で保存されたキービジュアルのカスタム画像が残っていると
+     新キービジュアルに差し替えても旧画像が表示され続けるため、起動時に除去する。 */
+  if (customImages.keyvisual || customImages.kv) {
+    delete customImages.keyvisual;
+    delete customImages.kv;
+    saveCustomImages();
+  }
+
+  /* リセット用: カスタム画像をすべて消して標準画像に戻す */
+  function clearCustomImages() {
+    customImages = {};
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  }
 
   var CHARACTERS = {
     yu: {
@@ -64,15 +90,17 @@
   /* key: 'keyvisual' | 'yu' | 'toka' | 'banso'（旧試作版の 'kv' も互換で受ける）
      キービジュアルは配置先により .jpg / .jpeg 両方あり得るため候補を順に試す。 */
   function candidates(key, expr) {
-    if (customImages[key]) return [customImages[key]];
+    if (key === 'kv') key = 'keyvisual';
     if (key === 'keyvisual') {
       /* 新キービジュアル（js/keyvisual.js のdata URI）を最優先。
+         localStorage のカスタム画像は使わない（旧画像が残り続けるのを防ぐ）。
          読み込めなければ従来ファイルへ落とす。 */
       var list = [];
       if (window.LoveSimKeyvisual) list.push(window.LoveSimKeyvisual);
       list.push('images/keyvisual.jpg', 'images/keyvisual.jpeg');
       return list;
     }
+    if (customImages[key]) return [customImages[key]];
     var c = CHARACTERS[key];
     if (!c) return [fallbackSvg('？', '#94a3b8')];
     /* 表情差分（yu_smile.png等）→ SD版（yuSD.png等）→ 通常版（yu.png等）の順。
@@ -88,7 +116,7 @@
   }
 
   function fallbackFor(key) {
-    if (key === 'keyvisual') return fallbackSvg('看', '#1d6fd6');
+    if (key === 'keyvisual' || key === 'kv') return fallbackSvg('看', '#1d6fd6');
     var c = CHARACTERS[key];
     return c ? fallbackSvg(c.fallbackLabel, c.fallbackColor)
              : fallbackSvg('？', '#94a3b8');
@@ -117,6 +145,7 @@
     STORAGE_KEY: STORAGE_KEY,
     resolve: resolve,
     fallbackFor: fallbackFor,
-    setImage: setImage
+    setImage: setImage,
+    clearCustomImages: clearCustomImages
   };
 })();
