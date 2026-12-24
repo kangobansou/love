@@ -27,6 +27,7 @@
     if (r !== 'normal') list.push('images/ending_' + routeId + '_normal.jpg');
     list.push('images/event_graduation.jpg');
     list.push('images/event_exam_result.jpg');
+    if (window.LoveSimKeyvisual) list.push(window.LoveSimKeyvisual);
     list.push('images/keyvisual.jpeg');
     list.push('images/keyvisual.jpg');
     list.push('images/' + routeId + 'SD.png');

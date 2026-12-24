@@ -66,8 +66,12 @@
   function candidates(key, expr) {
     if (customImages[key]) return [customImages[key]];
     if (key === 'keyvisual') {
-      if (customImages.kv) return [customImages.kv];
-      return ['images/keyvisual.jpg', 'images/keyvisual.jpeg'];
+      /* 新キービジュアル（js/keyvisual.js のdata URI）を最優先。
+         読み込めなければ従来ファイルへ落とす。 */
+      var list = [];
+      if (window.LoveSimKeyvisual) list.push(window.LoveSimKeyvisual);
+      list.push('images/keyvisual.jpg', 'images/keyvisual.jpeg');
+      return list;
     }
     var c = CHARACTERS[key];
     if (!c) return [fallbackSvg('？', '#94a3b8')];

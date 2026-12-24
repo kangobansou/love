@@ -101,8 +101,8 @@
 
   function renderTitle() {
     assets.setImage(el.imgKeyvisual, 'keyvisual');
-    // キービジュアルは縦長画像のため、16:9枠では上寄せで顔まわりを残す
-    el.imgKeyvisual.style.objectPosition = 'center 22%';
+    // 新キービジュアルは16:9横長のため全体を表示する
+    el.imgKeyvisual.style.objectPosition = 'center center';
 
     var old = document.getElementById('btn-continue');
     if (old) old.remove();
